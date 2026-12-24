@@ -1,0 +1,294 @@
+# FastBuffer callable reference
+Use dot calls for FastBuffer and Types. For instance methods replace the first self argument with a colon call. Offsets are zero-based. Batch indices are one-based. Return types are shown where declared. See README.md for wire formats, limits and examples. Pool.stats returns a new table of bytes, active, idle, allocations, hits and evictions.
+
+- L173 `Writer.size(self: WriterState): number`
+- L177 `Writer.capacity(self: WriterState): number`
+- L181 `Writer.reset(self: WriterState)`
+- L185 `Writer.clear(self: WriterState)`
+- L192 `Writer.truncate(self: WriterState, size: number)`
+- L197 `Writer.writeZeros(self: WriterState, count: number)`
+- L204 `Writer.writeAt(self: WriterState, offset: number, data: buffer)`
+- L210 `Writer.finish(self: WriterState): buffer`
+- L216 `Writer.finishInto(self: WriterState, target: buffer, offset: number?): number`
+- L223 `Writer.reserve(self: WriterState, count: number)`
+- L228 `Writer.trim(self: WriterState, minimumCapacity: number?)`
+- L236 `Reader.position(self: ReaderState): number`
+- L240 `Reader.remaining(self: ReaderState): number`
+- L244 `Reader.seek(self: ReaderState, position: number)`
+- L249 `Reader.skip(self: ReaderState, count: number)`
+- L254 `Reader.reset(self: ReaderState, data: buffer?)`
+- L264 `Reader.resetRange(self: ReaderState, data: buffer, offset: number, length: number)`
+- L272 `Reader.resetWriter(self: ReaderState, writer: WriterState)`
+- L280 `Reader.clear(self: ReaderState)`
+- L284 `Writer.writeUInt8(self: WriterState, value: number)`
+- L291 `Reader.readUInt8(self: ReaderState): number`
+- L299 `Writer.writeUInt16(self: WriterState, value: number)`
+- L306 `Reader.readUInt16(self: ReaderState): number`
+- L314 `Writer.writeUInt24(self: WriterState, value: number)`
+- L322 `Reader.readUInt24(self: ReaderState): number`
+- L330 `Writer.writeUInt32(self: WriterState, value: number)`
+- L341 `Reader.readUInt32(self: ReaderState): number`
+- L349 `Writer.writeInt8(self: WriterState, value: number)`
+- L356 `Reader.readInt8(self: ReaderState): number`
+- L364 `Writer.writeInt16(self: WriterState, value: number)`
+- L371 `Reader.readInt16(self: ReaderState): number`
+- L379 `Writer.writeInt24(self: WriterState, value: number)`
+- L387 `Reader.readInt24(self: ReaderState): number`
+- L395 `Writer.writeInt32(self: WriterState, value: number)`
+- L402 `Reader.readInt32(self: ReaderState): number`
+- L438 `Writer.writeFloat16(self: WriterState, value: number)`
+- L445 `Reader.readFloat16(self: ReaderState): number`
+- L453 `Writer.writeFloat32(self: WriterState, value: number)`
+- L460 `Reader.readFloat32(self: ReaderState): number`
+- L468 `Writer.writeFloat64(self: WriterState, value: number)`
+- L475 `Reader.readFloat64(self: ReaderState): number`
+- L483 `Writer.writeBool(self: WriterState, value: boolean)`
+- L490 `Reader.readBool(self: ReaderState): boolean`
+- L505 `Writer.writeBits(self: WriterState, offset: number, width: number, value: number)`
+- L511 `Reader.readBits(self: ReaderState, offset: number, width: number): number`
+- L516 `Writer.writeFlags(self: WriterState, a: boolean, b: boolean, c: boolean, d: boolean, e: boolean, f: boolean, g: boolean, h: boolean)`
+- L527 `Reader.readFlags(self: ReaderState): (boolean, boolean, boolean, boolean, boolean, boolean, boolean, boolean)`
+- L532 `Writer.writeVarUInt(self: WriterState, value: number)`
+- L537 `Reader.readVarUInt(self: ReaderState): number`
+- L543 `Writer.writeVarInt(self: WriterState, value: number)`
+- L549 `Reader.readVarInt(self: ReaderState): number`
+- L556 `Writer.writeString(self: WriterState, value: string)`
+- L564 `Reader.readString(self: ReaderState, maxBytes: number?): string`
+- L582 `Writer.writeBuffer(self: WriterState, value: buffer)`
+- L589 `Reader.readBuffer(self: ReaderState, maxBytes: number?): buffer`
+- L597 `Writer.writeRaw(self: WriterState, value: buffer, offset: number?, count: number?)`
+- L614 `Reader.readRawInto(self: ReaderState, target: buffer, count: number, offset: number?): number`
+- L624 `Reader.readBufferInto(self: ReaderState, target: buffer, offset: number?, maxBytes: number?): number`
+- L668 `Writer.writeUInt8Array(self: WriterState, values: {number})`
+- L679 `Reader.readUInt8Array(self: ReaderState, count: number, reuse: {number}?): {number}`
+- L692 `Writer.writeUInt16Array(self: WriterState, values: {number})`
+- L703 `Reader.readUInt16Array(self: ReaderState, count: number, reuse: {number}?): {number}`
+- L716 `Writer.writeUInt32Array(self: WriterState, values: {number})`
+- L727 `Reader.readUInt32Array(self: ReaderState, count: number, reuse: {number}?): {number}`
+- L740 `Writer.writeInt16Array(self: WriterState, values: {number})`
+- L751 `Reader.readInt16Array(self: ReaderState, count: number, reuse: {number}?): {number}`
+- L764 `Writer.writeInt32Array(self: WriterState, values: {number})`
+- L775 `Reader.readInt32Array(self: ReaderState, count: number, reuse: {number}?): {number}`
+- L788 `Writer.writeFloat32Array(self: WriterState, values: {number})`
+- L799 `Reader.readFloat32Array(self: ReaderState, count: number, reuse: {number}?): {number}`
+- L830 `Writer.writeVector2(self: WriterState, value: Vector2)`
+- L839 `Reader.readVector2(self: ReaderState): Vector2`
+- L847 `Writer.writeVector3(self: WriterState, value: Vector3)`
+- L858 `Reader.readVector3(self: ReaderState): Vector3`
+- L880 `Writer.writeVector3Quantized(self: WriterState, value: Vector3, step: number?)`
+- L885 `Reader.readVector3Quantized(self: ReaderState, step: number?): Vector3`
+- L898 `Writer.writeColor3(self: WriterState, value: Color3)`
+- L908 `Reader.readColor3(self: ReaderState): Color3`
+- L916 `Writer.writeUDim2(self: WriterState, value: UDim2)`
+- L929 `Reader.readUDim2(self: ReaderState): UDim2`
+- L980 `Writer.writeQuaternion(self: WriterState, x: number, y: number, z: number, w: number)`
+- L987 `Reader.readQuaternion(self: ReaderState): (number, number, number, number)`
+- L1013 `Writer.writeCFrameCompressed(self: WriterState, value: CFrame, step: number?)`
+- L1026 `Reader.readCFrameCompressed(self: ReaderState, step: number?): CFrame`
+- L1041 `Writer.writeCFrame(self: WriterState, value: CFrame)`
+- L1065 `Reader.readCFrame(self: ReaderState): CFrame`
+- L1086 `Writer.tryWriteUInt32(self: WriterState, value: number): (boolean, string?)`
+- L1092 `Reader.tryReadUInt32(self: ReaderState): (number?, string?)`
+- L1098 `Writer.tryWriteVarUInt(self: WriterState, value: number): (boolean, string?)`
+- L1104 `Reader.tryReadVarUInt(self: ReaderState): (number?, string?)`
+- L1110 `Writer.tryWriteVarInt(self: WriterState, value: number): (boolean, string?)`
+- L1116 `Reader.tryReadVarInt(self: ReaderState): (number?, string?)`
+- L1122 `Writer.tryWriteBool(self: WriterState, value: boolean): (boolean, string?)`
+- L1128 `Reader.tryReadBool(self: ReaderState): (boolean?, string?)`
+- L1134 `Writer.tryWriteString(self: WriterState, value: string): (boolean, string?)`
+- L1140 `Reader.tryReadString(self: ReaderState, maxBytes: number?): (string?, string?)`
+- L1146 `Writer.tryWriteBuffer(self: WriterState, value: buffer): (boolean, string?)`
+- L1152 `Reader.tryReadBuffer(self: ReaderState, maxBytes: number?): (buffer?, string?)`
+- L1161 `FastBuffer.writer(initialCapacity: number?, maxBytes: number?): Writer`
+- L1170 `FastBuffer.reader(data: buffer, maxBytes: number?): Reader`
+- L1179 `FastBuffer.varUIntSize(value: number): number`
+- L1184 `FastBuffer.writerInto(target: buffer, maxBytes: number?): Writer`
+- L1226 `BitWriter.writeUInt(self: BitOutput, value: number, width: number)`
+- L1246 `BitReader.readUInt(self: BitInput, width: number): number`
+- L1251 `BitWriter.writeInt(self: BitOutput, value: number, width: number)`
+- L1258 `BitReader.readInt(self: BitInput, width: number): number`
+- L1265 `BitWriter.writeBool(self: BitOutput, value: boolean)`
+- L1270 `BitReader.readBool(self: BitInput): boolean`
+- L1279 `BitWriter.writeFixed(self: BitOutput, value: number, width: number, fractionalBits: number)`
+- L1285 `BitReader.readFixed(self: BitInput, width: number, fractionalBits: number): number`
+- L1298 `BitWriter.writeQuantized(self: BitOutput, value: number, minimum: number, maximum: number, width: number)`
+- L1304 `BitReader.readQuantized(self: BitInput, minimum: number, maximum: number, width: number): number`
+- L1311 `BitWriter.align(self: BitOutput)`
+- L1315 `BitReader.align(self: BitInput)`
+- L1324 `BitWriter.bitSize(self: BitOutput): number`
+- L1328 `BitWriter.size(self: BitOutput): number`
+- L1332 `BitWriter.reset(self: BitOutput)`
+- L1337 `BitWriter.finish(self: BitOutput): buffer`
+- L1341 `BitWriter.finishInto(self: BitOutput, target: buffer, offset: number?): number`
+- L1345 `BitReader.remainingBits(self: BitInput): number`
+- L1349 `BitReader.reset(self: BitInput, data: buffer?, bitLength: number?)`
+- L1367 `FastBuffer.bitWriter(initialCapacity: number?, maxBytes: number?): BitWriter`
+- L1371 `FastBuffer.bitWriterInto(target: buffer, maxBytes: number?): BitWriter`
+- L1375 `FastBuffer.bitReader(data: buffer, bitLength: number?): BitReader`
+- L1410 `Pool.acquire(self: PoolState, size: number): (buffer, number)`
+- L1435 `Pool.release(self: PoolState, data: buffer, ticket: number): boolean`
+- L1451 `Pool.trim(self: PoolState, targetBytes: number): number`
+- L1459 `Pool.clear(self: PoolState)`
+- L1471 `Pool.stats(self: PoolState)`
+- L1475 `FastBuffer.pool(maxBytes: number?, maxBuffers: number?): Pool`
+- L1492 `FastBuffer.hex(data: buffer, offset: number?, count: number?): string`
+- L1547 `Types.UInt(width: number): Field`
+- L1557 `Types.Int(width: number): Field`
+- L1567 `Types.String(maxBytes: number?): Field`
+- L1573 `Types.Vector3Quantized(step: number?, width: number?): Field`
+- L1578 `Types.CFrameCompressed(step: number?): Field`
+- L1582 `Types.Optional(inner: Field): Field`
+- L2014 `Types.Vector3Array(step: number?, axisBits: number?, maxItems: number?, prefixBits: number?): Field`
+- L2018 `Types.CFrameArray(step: number?, axisBits: number?, maxItems: number?, prefixBits: number?): Field`
+- L2057 `Types.Buffer(maxBytes: number?, prefixBits: number?): Field`
+- L2061 `Types.Text(maxBytes: number?, prefixBits: number?): Field`
+- L2071 `Types.Struct(definition: {[string]: Field}): Field`
+- L2320 `Types.PackedArray(item: Field, maxItems: number?, prefixBits: number?): Field`
+- L2366 `Types.AdaptiveArray(item: Field, maxItems: number?, prefixBits: number?): Field`
+- L2470 `Types.List(item: Field, maxItems: number?, prefixBits: number?): Field`
+- L2475 `Types.Map(key: Field, value: Field, maxItems: number?, prefixBits: number?): Field`
+- L2483 `Types.EnumItem(enum: any): Field`
+- L2585 `Types.Table(maxEntries: number?, maxDepth: number?): Field`
+- L3112 `Schema.snapshot(self: Layout, record: Record): Record`
+- L3321 `Schema.batchSize(self: Layout, rows: {Record}): number`
+- L3325 `Schema.encodeBatch(self: Layout, rows: {Record}): buffer`
+- L3332 `Schema.encodeBatchInto(self: Layout, target: buffer, rows: {Record}): number`
+- L3369 `Schema.decodeBatchRow(self: Layout, data: buffer, index: number, bytes: number?): Record`
+- L3373 `Schema.decodeBatchRowInto(self: Layout, target: Record, data: buffer, index: number, bytes: number?): Record`
+- L3379 `Schema.decodeBatch(self: Layout, data: buffer, bytes: number?): {Record}`
+- L3402 `Schema.tryDecodeBatch(self: Layout, data: buffer, bytes: number?): ({Record}?, string?)`
+- L3408 `Schema.fixedSize(self: Layout): number?`
+- L3412 `Schema.decodeInto(self: Layout, target: Record, data: buffer, count: number?): Record`
+- L3426 `Schema.size(self: Layout, record: Record): number`
+- L3431 `Schema.encode(self: Layout, record: Record): buffer`
+- L3436 `Schema.decode(self: Layout, data: buffer): Record`
+- L3441 `Schema.deltaSize(self: Layout, base: Record, record: Record, revision: number): number`
+- L3446 `Schema.encodeDelta(self: Layout, base: Record, record: Record, revision: number): buffer`
+- L3451 `Schema.decodeDelta(self: Layout, base: Record, data: buffer, revision: number): Record`
+- L3456 `Schema.encodeInto(self: Layout, target: buffer, record: Record): number`
+- L3467 `Schema.encodeDeltaInto(self: Layout, target: buffer, base: Record, record: Record, revision: number): number`
+- L3485 `Schema.encodePooled(self: Layout, pool: Pool, record: Record): (buffer, number)`
+- L3496 `Schema.encodeDeltaPooled(self: Layout, pool: Pool, base: Record, record: Record, revision: number): (buffer, number)`
+- L3501 `Schema.tryEncode(self: Layout, record: Record): (buffer?, string?)`
+- L3507 `Schema.tryDecode(self: Layout, data: buffer): (Record?, string?)`
+- L3513 `Schema.tryEncodeDelta(self: Layout, base: Record, record: Record, revision: number): (buffer?, string?)`
+- L3519 `Schema.tryDecodeDelta(self: Layout, base: Record, data: buffer, revision: number): (Record?, string?)`
+- L3526 `Schema.inspect(self: Layout, data: buffer): PacketInfo`
+- L3549 `Schema.decodeFrom(self: Layout, data: buffer, count: number): Record`
+- L3554 `Schema.decodeDeltaFrom(self: Layout, base: Record, data: buffer, count: number, revision: number): Record`
+- L3560 `FastBuffer.schema(definition: {[string]: Field}, options: SchemaOptions?): Schema`
+- L3638 `Codec.size(self: CodecState, value: any): number`
+- L3665 `Codec.writeAt(self: CodecState, target: buffer, offset: number, value: any): number`
+- L3676 `Codec.encode(self: CodecState, value: any): buffer`
+- L3685 `Codec.readAt(self: CodecState, data: buffer, offset: number, endOffset: number?): (any, number)`
+- L3695 `Codec.decode(self: CodecState, data: buffer): any`
+- L3701 `Codec.tryDecode(self: CodecState, data: buffer): (any, string?)`
+- L3707 `Codec.tryEncode(self: CodecState, value: any): (buffer?, string?)`
+- L3713 `FastBuffer.codec(f: Field, maxBytes: number?): Codec`
+- L3727 `FastBuffer.migrate(source: Schema, destinationSchema: Schema, packet: buffer, transform: ((Record) -> Record)?): buffer`
+
+## Constant fields
+
+Bool, VarUInt, VarInt, Float16, Float32, Float64, Vector2, Vector3, Color3, UDim2, CFrame, Angle8, UDim, Vector2int16, Vector3int16, Region3int16, BrickColor, NumberRange, Ray, Rect, ColorSequence, NumberSequence
+
+## Internal function index
+
+- L25 `local function checkInteger(value: number, minimum: number, maximum: number)`
+- L31 `local function resize(self: WriterState, capacity: number)`
+- L39 `local function grow(self: WriterState, needed: number)`
+- L48 `local function ensureCapacity(self: WriterState, count: number): number`
+- L55 `local function ensureReadable(self: ReaderState, pos: number, count: number)`
+- L59 `local function varUIntSize(value: number): number`
+- L67 `local function encodeVarUInt(data: buffer, pos: number, value: number): number`
+- L84 `local function decodeVarUInt(data: buffer, pos: number, last: number): (number, number)`
+- L110 `local function writeEncoded(self: WriterState, value: number)`
+- L124 `local function writeLongPrefix(self: WriterState, pos: number, length: number): number`
+- L131 `local function writePrefix(self: WriterState, length: number): number`
+- L140 `local function readPrefix(self: ReaderState, maxBytes: number?, message: string): (number, number)`
+- L159 `local function destination(target: buffer, offset: number?): (number, number)`
+- L166 `local function setWindow(self: ReaderState, data: buffer, offset: number, length: number)`
+- L411 `local function roundEven(value: number): number`
+- L418 `local function toHalf(value: number): number`
+- L429 `local function fromHalf(bits: number): number`
+- L500 `local function checkBits(bytes: number, offset: number, width: number)`
+- L643 `local function arraySize(values: {number}, maximum: number, low: number?, high: number?): number`
+- L661 `local function arrayTarget(count: number, reuse: {number}?): {number}`
+- L813 `local function finite32(value: number): number`
+- L818 `local function positionStep(step: number?): number`
+- L824 `local function coordinate(value: number, step: number): number`
+- L866 `local function putPosition(self: WriterState, x: number, y: number, z: number, step: number, size: number): number`
+- L876 `local function getPosition(data: buffer, pos: number, step: number): (number, number, number)`
+- L893 `local function channel(v: number): number`
+- L940 `local function packRotation(x: number, y: number, z: number, w: number): (number, number, number)`
+- L958 `local function putRotation(data: buffer, pos: number, a: number, b: number, c: number)`
+- L964 `local function getRotation(data: buffer, pos: number): (number, number, number, number)`
+- L995 `local function identityBasis(a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number): boolean`
+- L999 `local function checkBasis(a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number)`
+- L1005 `local function matrixRotation(a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number): (number, number, number)`
+- L1200 `local function appendBits(self: BitOutput, value: number, width: number)`
+- L1214 `local function takeBits(self: BitInput, width: number): number`
+- L1274 `local function checkFixed(width: number, fractionalBits: number)`
+- L1290 `local function quantRange(minimum: number, maximum: number, width: number): (number, number)`
+- L1362 `local function bitOutput(writer: Writer): BitWriter`
+- L1395 `local function discardIdle(self: PoolState): boolean`
+- L1523 `local function field(kind: string, width: number, arg: number, optional: boolean, node: Node?): Field`
+- L1587 `local function plain(value: any)`
+- L1591 `local function checkRecord(layout: Layout, record: Record)`
+- L1606 `local function hashField(hash: number, name: string, f: Field, index: number): number`
+- L1624 `local function fingerprint(slots: {Slot}, dedup: boolean): number`
+- L1632 `local function valueSize(f: Field, v: any): number`
+- L1695 `local function changed(old: any, new: any): boolean`
+- L1701 `local function codecField(name: string, signature: number, node: Node): Field`
+- L1708 `local function fixedValue(name: string, bytes: number, put: (WriterState, any) -> (), get: (ReaderState) -> any): Field`
+- L1755 `local function putIntVector(w: WriterState, v: any)`
+- L1761 `local function getIntVector(r: ReaderState): any`
+- L1807 `local function putWord(data: buffer, offset: number, size: number, value: number)`
+- L1817 `local function getWord(data: buffer, pos: number, bytes: number): number`
+- L1824 `local function descriptor(f: Field): Node`
+- L1888 `local function prefix(bits: number?): (any, any, number)`
+- L1896 `local function limitFor(limit: number?, bytes: number, default: number, cap: number): number`
+- L1904 `local function spatialArray(frames: boolean, step: number?, axisBits: number?, maxItems: number?, prefixBits: number?): Field`
+- L1914 `local function checkAxis(v: number)`
+- L2022 `local function payloadField(binary: boolean, limit: number?, bits: number?): Field`
+- L2065 `local function shape(names: {string}, fields: {Field}, bytes: number): number`
+- L2116 `local function collection(key: Field?, value: Field, limit: number?, bits: number?): Field`
+- L2183 `local function putSmall(w: WriterState, values: any, width: number, flag: boolean, zigzag: boolean, base: number)`
+- L2206 `local function getSmall(r: ReaderState, n: number, width: number, flag: boolean, zigzag: boolean, base: number, high: number, relative: boolean): any`
+- L2235 `local function fixedArray(item: Field, limit: number?, bits: number?, packed: boolean): Field`
+- L2325 `local function unsignedCode(v: number, signed: boolean): number`
+- L2330 `local function signedValue(v: number, signed: boolean): number`
+- L2337 `local function arrayPlan(values: {number}, n: number, signed: boolean, low: number?, high: number?): (number, number, number)`
+- L2373 `local function measureArray(values: any): (number, number, number)`
+- L2380 `local function emitArray(w: WriterState, values: any, total: number, mode: number, base: number)`
+- L2506 `local function sequence(color: boolean): Field`
+- L2580 `local function keyLess(a: any, b: any): boolean`
+- L2590 `local function walk(v: any, w: WriterState?, level: number, budget: number): (number, number)`
+- L2632 `local function unpackTable(r: ReaderState, level: number, budget: number): (any, number)`
+- L2663 `local function integerValue(v: any, low: number, high: number): number`
+- L2668 `local function fieldValue(v: any, flag: boolean, low: number, high: number): number`
+- L2674 `local function wordGetter(slots: {Slot}, first: number, last: number): Getter`
+- L2710 `local function checkKeys(record: Record, count: number)`
+- L2721 `local function widePack(slots: {Slot}, header: number, tag: number, bytes: number): Pack?`
+- L2758 `local function compilePack(slots: {Slot}, header: number, tag: number, bytes: number, rowWord: Getter?): Pack?`
+- L2826 `local function storeBits(data: buffer, bit: number, width: number, value: number)`
+- L2835 `local function validatePacked(layout: Layout, record: Record, data: buffer?, shift: number?)`
+- L2854 `local function checkPacked(layout: Layout, record: Record): number`
+- L2861 `local function encodePacked(layout: Layout, record: Record): buffer`
+- L2869 `local function writePacked(layout: Layout, record: Record, data: buffer)`
+- L2880 `local function loadBits(data: buffer, bit: number, width: number): number`
+- L2890 `local function readPacked(layout: Layout, data: buffer, length: number, target: Record?): Record`
+- L2918 `local function measure(layout: Layout, record: Record, base: Record?, revision: number?): (number, number, References?)`
+- L3003 `local function writePacket(layout: Layout, record: Record, base: Record?, revision: number?, data: buffer, bytes: number, bits: number, refs: References?)`
+- L3087 `local function encodeRecord(layout: Layout, record: Record, base: Record?, revision: number?): buffer`
+- L3094 `local function flagAt(data: buffer, bit: number): number`
+- L3099 `local function detach(v: any): any`
+- L3117 `local function decodeRecord(layout: Layout, data: buffer, base: Record?, revision: number?, count: number?): Record`
+- L3238 `local function batchLimit(layout: Layout, count: number)`
+- L3243 `local function batchShape(layout: Layout, rows: {Record}): (number, number)`
+- L3253 `local function planBatch(layout: Layout, rows: {Record}): (number, number)`
+- L3265 `local function writeBatch(layout: Layout, rows: {Record}, data: buffer, size: number, count: number, owned: boolean)`
+- L3338 `local function batchHeader(self: Layout, data: buffer, bytes: number?): (number, number)`
+- L3354 `local function batchRow(self: Layout, data: buffer, index: number, bytes: number?, target: Record?): Record`
+- L3474 `local function pooled(layout: Layout, pool: Pool, record: Record, base: Record?, revision: number?): (buffer, number)`
+- L3644 `local function putAt(node: Node, target: buffer, start: number, bytes: number, value: any): number`
+- L3653 `local function plannedWrite(self: CodecState, plan: ArrayPlan, target: buffer?, offset: number, value: any): (buffer, number)`
