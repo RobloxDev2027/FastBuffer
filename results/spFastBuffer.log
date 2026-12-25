@@ -1,0 +1,20 @@
+Writer.writeVector2 | 1000000 | 936.20 | 0.94 | 1407.06 | 1830.93
+Reader.readVector2 | 1000000 | 851.90 | 0.85 | 1167.05 | 1289.89
+Writer.writeVector3 | 1000000 | 1177.61 | 1.18 | 2578.12 | 3226.96
+Reader.readVector3 | 1000000 | 844.38 | 0.84 | 1228.29 | 1678.01
+Writer.writeVector3Quantized | 1000000 | 1272.67 | 1.27 | 1583.77 | 1677.82
+Reader.readVector3Quantized | 1000000 | 798.98 | 0.80 | 1167.11 | 1276.34
+Writer.writeColor3 | 1000000 | 980.84 | 0.98 | 1253.71 | 1512.24
+Reader.readColor3 | 1000000 | 646.41 | 0.65 | 802.95 | 907.50
+Writer.writeUDim2 | 1000000 | 2759.96 | 2.76 | 3784.12 | 4150.87
+Reader.readUDim2 | 1000000 | 1609.27 | 1.61 | 1878.96 | 2150.43
+Writer.writeCFrame | 1000000 | 783.97 | 0.78 | 961.15 | 1081.45
+Reader.readCFrame | 1000000 | 2365.96 | 2.37 | 3178.71 | 4132.36
+Writer.writeCFrameCompressed | 1000000 | 814.39 | 0.81 | 1090.72 | 1232.71
+Reader.readCFrameCompressed | 1000000 | 1295.52 | 1.30 | 1635.14 | 1828.78
+Types.EnumItem | 1000000 | 1800.06 | 1.80 | 2119.09 | 2261.34
+[PASS] Spatial benchmark setup | 19.463 s
+========== SUMMARY ==========
+Suites passed: 1 | Failures: 0 | Benchmarks completed: 15
+Timed calls: 15000000 | Elapsed: 19.46 s | Lua heap delta: 343.00 KiB
+ALL EXECUTED CHECKS PASSED

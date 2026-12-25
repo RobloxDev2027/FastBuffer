@@ -8,7 +8,7 @@ local Reader = {}
 Writer.__index = Writer
 Reader.__index = Reader
 
-FastBuffer.Version = "2.8.0-rc.1"
+FastBuffer.Version = "2.9.0-rc.1"
 
 local DEFAULT_CAPACITY = 64
 local DEFAULT_LIMIT = 16777216
@@ -1418,6 +1418,13 @@ function Pool.acquire(self: PoolState, size: number): (buffer, number)
 		if #bucket == 0 then self._idle[size] = nil; self._spare = bucket end
 		self._hits += 1
 	else
+		-- Do not evict idle buffers when active leases make acquisition impossible.
+		if self._live >= self._limit then error("FastBuffer: pool exhausted", 2) end
+		if self._bytes + size > self._budget then
+			local activeBytes = 0
+			for active in self._active do activeBytes += buffer.len(active) end
+			if activeBytes + size > self._budget then error("FastBuffer: pool exhausted", 2) end
+		end
 		while self._bytes + size > self._budget or self._count == self._limit do
 			if not discardIdle(self) then error("FastBuffer: pool exhausted", 2) end
 		end
@@ -2363,7 +2370,63 @@ local function arrayPlan(values: {number}, n: number, signed: boolean, low: numb
 	return width, size, 0
 end
 
-function Types.AdaptiveArray(item: Field, maxItems: number?, prefixBits: number?): Field
+-- Opt-in CompactArray modes extend the existing adaptive payload grammar.
+local RUN_MODE, RAMP_MODE, DICTIONARY_MODE = 34, 35, 36
+
+local function arrayDictionary(values: {number}, n: number, signed: boolean, cutoff: number?): ({[number]: number}?, {number}?, number)
+	local ids: {[number]: number} = {}
+	local entries: {number} = {}
+	local bytes = 0
+	for i = 1, n do
+		local v = values[i]
+		if ids[v] == nil then
+			if #entries == 256 then return nil, nil, math.huge end
+			ids[v] = #entries
+			entries[#entries + 1] = v
+			bytes += varUIntSize(unsignedCode(v, signed))
+			if cutoff ~= nil and #entries >= 2 then
+				local width = 32 - bit32.countlz(#entries - 1)
+				if varUIntSize(#entries) + bytes + math.ceil(n * width / 8) >= cutoff then return nil, nil, math.huge end
+			end
+		end
+	end
+	local count = #entries
+	if count < 2 then return nil, nil, math.huge end
+	local width = 32 - bit32.countlz(count - 1)
+	return ids, entries, varUIntSize(count) + bytes + math.ceil(n * width / 8)
+end
+
+local function compactPlan(values: {number}, n: number, signed: boolean, mode: number, size: number, base: number): (number, number, number)
+	if n < 3 or size <= 2 then return mode, size, base end
+	local previous, run, runs = values[1], 1, 0
+	local step = values[2] - previous
+	local ramp = step ~= 0 and step >= MIN_I32 and step <= MAX_I32
+	for i = 2, n do
+		local v = values[i]
+		if v - previous ~= step then ramp = false end
+		if v == previous then
+			run += 1
+		else
+			runs += varUIntSize(run) + varUIntSize(unsignedCode(previous, signed))
+			run = 1
+		end
+		previous = v
+	end
+	runs += varUIntSize(run) + varUIntSize(unsignedCode(previous, signed))
+	if runs < size then mode, size, base = RUN_MODE, runs, 0 end
+	if ramp then
+		local bytes = varUIntSize(unsignedCode(values[1], signed)) + varUIntSize(unsignedCode(step, true))
+		if bytes < size then mode, size, base = RAMP_MODE, bytes, step end
+	end
+	-- A dictionary needs at least a count, two values and one bit per item.
+	if n >= 4 and size > 3 + math.ceil(n / 8) then
+		local _, _, bytes = arrayDictionary(values, n, signed, size)
+		if bytes < size then mode, size, base = DICTIONARY_MODE, bytes, 0 end
+	end
+	return mode, size, base
+end
+
+local function adaptiveArray(item: Field, maxItems: number?, prefixBits: number?, compact: boolean): Field
 	if not knownFields[item] or item.optional or (item.kind ~= "Int" and item.kind ~= "UInt") then error("FastBuffer: expected required Int or UInt", 2) end
 	local writeCount, readCount, bytes = prefix(prefixBits)
 	local bound = limitFor(maxItems, bytes, 64, 4096)
@@ -2375,6 +2438,7 @@ function Types.AdaptiveArray(item: Field, maxItems: number?, prefixBits: number?
 		local n = #values
 		if n > bound then error("FastBuffer: array exceeds write limit", 3) end
 		local mode, size, base = arrayPlan(values, n, signed, low, high)
+		if compact then mode, size, base = compactPlan(values, n, signed, mode, size, base) end
 		return (if bytes == 0 then varUIntSize(n) else bytes) + 1 + size, mode, base
 	end
 	local function emitArray(w: WriterState, values: any, total: number, mode: number, base: number)
@@ -2386,6 +2450,38 @@ function Types.AdaptiveArray(item: Field, maxItems: number?, prefixBits: number?
 		buffer.writeu8(data, pos, mode)
 		pos += 1
 		w._pos = pos + size
+		if mode == RUN_MODE then
+			local previous, run = values[1], 1
+			for i = 2, n do
+				local v = values[i]
+				if v == previous then run += 1
+				else
+					pos = encodeVarUInt(data, pos, run)
+					pos = encodeVarUInt(data, pos, unsignedCode(previous, signed))
+					previous, run = v, 1
+				end
+			end
+			pos = encodeVarUInt(data, pos, run)
+			encodeVarUInt(data, pos, unsignedCode(previous, signed))
+			return
+		elseif mode == RAMP_MODE then
+			pos = encodeVarUInt(data, pos, unsignedCode(values[1], signed))
+			encodeVarUInt(data, pos, unsignedCode(base, true))
+			return
+		elseif mode == DICTIONARY_MODE then
+			local ids, entries = arrayDictionary(values, n, signed)
+			assert(ids and entries, "FastBuffer: inconsistent dictionary")
+			pos = encodeVarUInt(data, pos, #entries)
+			for _, v in entries do pos = encodeVarUInt(data, pos, unsignedCode(v, signed)) end
+			local stride = 32 - bit32.countlz(#entries - 1)
+			if n * stride % 8 ~= 0 then buffer.writeu8(data, w._pos - 1, 0) end
+			local bit = pos * 8
+			for i = 1, n do
+				buffer.writebits(data, bit, stride, ids[values[i]])
+				bit += stride
+			end
+			return
+		end
 		if mode == 33 then
 			for i = 1, n do pos = encodeVarUInt(data, pos, unsignedCode(values[i], signed)) end
 			return
@@ -2417,12 +2513,13 @@ function Types.AdaptiveArray(item: Field, maxItems: number?, prefixBits: number?
 		end
 	end
 	local plan: ArrayPlan = table.freeze({measure = measureArray, emit = emitArray})
-	return codecField("AdaptiveArray" .. tostring(bound), shape({"item"}, {item}, bytes), {
+	return codecField((if compact then "CompactArray" else "AdaptiveArray") .. tostring(bound), shape({"item"}, {item}, bytes), {
 		depth = 1, cost = 1 + bound, plan = plan,
 		size = function(values: any): number return (measureArray(values)) end,
 		put = function(w: WriterState, values: any)
 			local n = #values
 			local mode, size, base = arrayPlan(values, n, signed, nil, nil)
+			if compact then mode, size, base = compactPlan(values, n, signed, mode, size, base) end
 			emitArray(w, values, (if bytes == 0 then varUIntSize(n) else bytes) + 1 + size, mode, base)
 		end,
 		get = function(r: ReaderState): any
@@ -2430,6 +2527,56 @@ function Types.AdaptiveArray(item: Field, maxItems: number?, prefixBits: number?
 			if n > bound then error("FastBuffer: invalid adaptive array count", 2) end
 			local mode = Reader.readUInt8(r)
 			if n == 0 and mode ~= 0 then error("FastBuffer: invalid empty array mode", 2) end
+			if compact and mode == RUN_MODE then
+				local out: {number} = table.create(n) :: {number}
+				local i, previous = 1, nil :: number?
+				while i <= n do
+					local count = Reader.readVarUInt(r)
+					if count == 0 or count > n - i + 1 then error("FastBuffer: invalid run length", 2) end
+					local v = signedValue(Reader.readVarUInt(r), signed)
+					if v < low or v > high or v == previous then error("FastBuffer: invalid run value", 2) end
+					for j = i, i + count - 1 do out[j] = v end
+					i += count
+					previous = v
+				end
+				return out
+			elseif compact and mode == RAMP_MODE then
+				if n < 2 then error("FastBuffer: invalid progression count", 2) end
+				local first, step = signedValue(Reader.readVarUInt(r), signed), signedValue(Reader.readVarUInt(r), true)
+				local last = first + step * (n - 1)
+				if step == 0 or first < low or first > high or last < low or last > high then error("FastBuffer: invalid progression range", 2) end
+				local out: {number} = table.create(n) :: {number}
+				for i = 1, n do out[i] = first + (i - 1) * step end
+				return out
+			elseif compact and mode == DICTIONARY_MODE then
+				local count = Reader.readVarUInt(r)
+				if count < 2 or count > math.min(n, 256) then error("FastBuffer: invalid dictionary count", 2) end
+				local entries: {number} = table.create(count) :: {number}
+				local seen: {[number]: boolean} = {}
+				for i = 1, count do
+					local v = signedValue(Reader.readVarUInt(r), signed)
+					if v < low or v > high or seen[v] then error("FastBuffer: invalid dictionary value", 2) end
+					seen[v], entries[i] = true, v
+				end
+				local stride = 32 - bit32.countlz(count - 1)
+				local size = math.ceil(n * stride / 8)
+				local data, pos = r._data, r._pos
+				ensureReadable(r, pos, size)
+				local tail = n * stride % 8
+				if tail ~= 0 and bit32.rshift(buffer.readu8(data, pos + size - 1), tail) ~= 0 then error("FastBuffer: nonzero dictionary padding", 2) end
+				local out: {number} = table.create(n) :: {number}
+				local bit, nextId = pos * 8, 0
+				for i = 1, n do
+					local id = buffer.readbits(data, bit, stride)
+					if id >= count or id > nextId then error("FastBuffer: invalid dictionary index", 2) end
+					if id == nextId then nextId += 1 end
+					out[i] = entries[id + 1]
+					bit += stride
+				end
+				if nextId ~= count then error("FastBuffer: unused dictionary entry", 2) end
+				r._pos = pos + size
+				return out
+			end
 			if mode == 33 then
 				ensureReadable(r, r._pos, n)
 				local out: {number} = table.create(n) :: {number}
@@ -2465,6 +2612,14 @@ function Types.AdaptiveArray(item: Field, maxItems: number?, prefixBits: number?
 			return out
 		end
 	})
+end
+
+function Types.AdaptiveArray(item: Field, maxItems: number?, prefixBits: number?): Field
+	return adaptiveArray(item, maxItems, prefixBits, false)
+end
+
+function Types.CompactArray(item: Field, maxItems: number?, prefixBits: number?): Field
+	return adaptiveArray(item, maxItems, prefixBits, true)
 end
 
 function Types.List(item: Field, maxItems: number?, prefixBits: number?): Field
@@ -3484,8 +3639,10 @@ end
 
 function Schema.encodePooled(self: Layout, pool: Pool, record: Record): (buffer, number)
 	if self.packedBytes == 0 or self.packedBytes > self.limit then return pooled(self, pool, record, nil, nil) end
-	local data, ticket = pool:acquire(self.packedBytes)
-	local ok, message = pcall(self.encodeInto, self, data, record)
+	-- Validate before borrowing so rejected records cannot churn the pool.
+	local size = checkPacked(self, record)
+	local data, ticket = pool:acquire(size)
+	local ok, message = pcall(writePacked, self, record, data)
 	if not ok then
 		pool:release(data, ticket)
 		error(message, 2)

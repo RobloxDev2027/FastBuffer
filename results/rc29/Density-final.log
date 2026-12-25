@@ -1,0 +1,7 @@
+pattern fixed adaptive varint RLE delta delta2 dictionary
+zeros	129	2	65	3	65	65	3
+constant	129	4	129	4	66	67	4
+ramp	129	52	129	193	66	67	178
+runs	129	99	113	12	68	71	25
+cycle	129	99	113	177	129	97	25
+random	129	130	171	235	173	180	220

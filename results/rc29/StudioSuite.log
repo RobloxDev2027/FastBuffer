@@ -1,0 +1,46 @@
+========== FASTBUFFER 2.9.0-rc.1 ==========
+========== ACCURACY ==========
+FastBuffer 1.4 regressions passed
+FastBuffer fixed regressions passed
+FastBuffer correctness: 1000000 mixed integer round trips passed in 1.805 s (includes yields)
+Native writeu32               |     14.29 ns/op median |     2.86 ms/trial
+UInt32 reset/write            |     65.84 ns/op median |    13.17 ms/trial
+VarUInt small reset/write     |    100.80 ns/op median |    20.16 ms/trial
+VarUInt mixed reset/write     |    109.52 ns/op median |    21.90 ms/trial
+Snapshot round trip           |    308.49 ns/op median |    61.70 ms/trial
+Borrowed round trip           |    213.00 ns/op median |    42.60 ms/trial
+Scratch round trip            |    307.52 ns/op median |    61.50 ms/trial
+Raw 16 reset/write            |    157.96 ns/op median |    31.59 ms/trial
+Buffer 16 reset/write         |    118.71 ns/op median |    23.74 ms/trial
+String 16 reset/write         |    111.78 ns/op median |    22.36 ms/trial
+[PASS] FastBufferTest | 3.351 s
+FastBuffer 2.1 fixed writes passed
+[PASS] FixedTest | 0.035 s
+100000 nested round trips plus collection, offset and migration checks passed
+Dynamic table limits and cycles passed
+[PASS] NestedTest | 0.973 s
+Pool tests passed 100000 3 199997 34
+[PASS] PoolTest | 0.611 s
+FastBuffer 1.8 reuse checks passed
+[PASS] ReuseTest | 0.121 s
+Schema regressions passed
+Full and delta cases 10000 0.1283627160000833
+[PASS] SchemaTest | 0.129 s
+100004 CFrames passed. Max per-axis studs and angular degrees 0.0050048828125 0.0070643981515480046
+Spatial schema snapshot and delta bytes 110 9
+Pool recovered after spatial write failure
+Extended spatial codecs passed
+Enums and sequences passed
+[PASS] SpatialTest | 0.773 s
+Spatial elements, peak per-axis studs, peak degrees 71680 0.0250244140625 0.007004574779827284
+Spatial bounds, corruption, offsets, schema tags, deltas and nesting passed
+[PASS] Spatial26 | 0.553 s
+FastBuffer 1.9 batch rows 131072 headerless mixed packets 10000
+[PASS] BatchTest | 0.304 s
+1000000 packed and 1000000 adaptive round trips passed
+[PASS] Packed + adaptive million | 4.740 s
+CompactArray runs 99 13
+CompactArray ramp 52 5
+CompactArray cycle 99 26
+[PASS] Compact integer arrays and pool failure isolation | 0.000 s
+RESULT 11 0

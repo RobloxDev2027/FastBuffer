@@ -1,0 +1,29 @@
+BatchRow27
+33280	selected rows and snapshots passed
+64 rows, full then selected median ns	24731.873333337262	522.0760000005006
+CacheChecks
+1000 mutated 64-field schemas, structs and pool recovery passed
+Regression18
+32000 fixed snapshots and boundary tests passed
+Regression22
+1000000 signed and unsigned 24-bit pairs passed
+102400 scalar and struct codec pairs passed
+100000 fixed delta and pooled pairs passed
+Regression23
+130000	snapshot, delta and batch rows across	1000	layouts passed
+1000000 reusable round trips passed, sampled heap growth KiB	0
+1000000 malformed input rejections passed
+Regression24
+100000 mixed snapshot and delta pairs passed with truncation and reuse checks
+Large reference IDs, sparse schemas, invalid references and string limits passed
+Regression25
+26000	array cases	2026015	source elements, independent packed bytes, adaptive sizes and v2.6 list comparisons passed
+Nested codecs, deltas, bad counts, modes, padding, overflow, invalid descriptors and limits passed
+PackedStress
+1M sequential packets passed
+RandomHeaderless
+1000 random layouts x 100 states passed
+RandomSchema
+1000 random layouts x 100 states passed
+Compatibility
+100000 snapshot and delta pairs matched

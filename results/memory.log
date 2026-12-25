@@ -1,0 +1,2 @@
+fresh	sampledPeakKiB	825	postGCKiB	0	heapDrops	880	forcedGCms	0.08078400003341812	sec	0.3257029839999177
+reuse	sampledPeakKiB	0	postGCKiB	0	heapDrops	0	forcedGCms	0.4503129999875455	sec	0.27716988300005596

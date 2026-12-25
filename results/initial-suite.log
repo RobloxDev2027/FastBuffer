@@ -1,0 +1,40 @@
+========== FASTBUFFER 2.8.0-rc.1 ==========
+========== ACCURACY ==========
+FastBuffer 1.4 regressions passed
+FastBuffer fixed regressions passed
+FastBuffer correctness: 1000000 mixed integer round trips passed in 3.695 s (includes yields)
+Native writeu32               |     22.00 ns/op median |     4.40 ms/trial
+UInt32 reset/write            |    114.54 ns/op median |    22.91 ms/trial
+VarUInt small reset/write     |    147.13 ns/op median |    29.43 ms/trial
+VarUInt mixed reset/write     |    183.32 ns/op median |    36.66 ms/trial
+Snapshot round trip           |    588.72 ns/op median |   117.74 ms/trial
+Borrowed round trip           |    408.49 ns/op median |    81.70 ms/trial
+Scratch round trip            |    627.23 ns/op median |   125.45 ms/trial
+Raw 16 reset/write            |    309.06 ns/op median |    61.81 ms/trial
+Buffer 16 reset/write         |    217.30 ns/op median |    43.46 ms/trial
+String 16 reset/write         |    107.55 ns/op median |    21.51 ms/trial
+[PASS] FastBufferTest | 6.501 s
+FastBuffer 2.1 fixed writes passed
+[PASS] FixedTest | 0.034 s
+100000 nested round trips plus collection, offset and migration checks passed
+Dynamic table limits and cycles passed
+[PASS] NestedTest | 0.897 s
+Pool tests passed 100000 3 199997 34
+[PASS] PoolTest | 0.586 s
+FastBuffer 1.8 reuse checks passed
+[PASS] ReuseTest | 0.119 s
+Schema regressions passed
+Full and delta cases 10000 0.12165290899997672
+[PASS] SchemaTest | 0.123 s
+100004 CFrames passed. Max per-axis studs and angular degrees 0.0050048828125 0.0070643981515480046
+Spatial schema snapshot and delta bytes 110 9
+[WARN]
+[FAIL] SpatialTest | <portable-suite>:4713: assertion failed!
+Spatial elements, peak per-axis studs, peak degrees 71680 0.0250244140625 0.007004574779827284
+Spatial bounds, corruption, offsets, schema tags, deltas and nesting passed
+[PASS] Spatial26 | 0.474 s
+FastBuffer 1.9 batch rows 131072 headerless mixed packets 10000
+[PASS] BatchTest | 0.319 s
+1000000 packed and 1000000 adaptive round trips passed
+[PASS] Packed + adaptive million | 4.570 s
+RESULT 9 1

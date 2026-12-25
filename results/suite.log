@@ -1,0 +1,42 @@
+========== FASTBUFFER 2.8.0-rc.1 ==========
+========== ACCURACY ==========
+FastBuffer 1.4 regressions passed
+FastBuffer fixed regressions passed
+FastBuffer correctness: 1000000 mixed integer round trips passed in 1.756 s (includes yields)
+Native writeu32               |     12.97 ns/op median |     2.59 ms/trial
+UInt32 reset/write            |     66.24 ns/op median |    13.25 ms/trial
+VarUInt small reset/write     |     87.96 ns/op median |    17.59 ms/trial
+VarUInt mixed reset/write     |    111.26 ns/op median |    22.25 ms/trial
+Snapshot round trip           |    290.94 ns/op median |    58.19 ms/trial
+Borrowed round trip           |    205.07 ns/op median |    41.01 ms/trial
+Scratch round trip            |    299.48 ns/op median |    59.90 ms/trial
+Raw 16 reset/write            |    163.76 ns/op median |    32.75 ms/trial
+Buffer 16 reset/write         |    121.80 ns/op median |    24.36 ms/trial
+String 16 reset/write         |    108.68 ns/op median |    21.74 ms/trial
+[PASS] FastBufferTest | 3.287 s
+FastBuffer 2.1 fixed writes passed
+[PASS] FixedTest | 0.034 s
+100000 nested round trips plus collection, offset and migration checks passed
+Dynamic table limits and cycles passed
+[PASS] NestedTest | 0.908 s
+Pool tests passed 100000 3 199997 34
+[PASS] PoolTest | 0.602 s
+FastBuffer 1.8 reuse checks passed
+[PASS] ReuseTest | 0.130 s
+Schema regressions passed
+Full and delta cases 10000 0.1343020130000241
+[PASS] SchemaTest | 0.135 s
+100004 CFrames passed. Max per-axis studs and angular degrees 0.0050048828125 0.0070643981515480046
+Spatial schema snapshot and delta bytes 110 9
+Pool recovered after spatial write failure
+Extended spatial codecs passed
+Enums and sequences passed
+[PASS] SpatialTest | 0.721 s
+Spatial elements, peak per-axis studs, peak degrees 71680 0.0250244140625 0.007004574779827284
+Spatial bounds, corruption, offsets, schema tags, deltas and nesting passed
+[PASS] Spatial26 | 0.487 s
+FastBuffer 1.9 batch rows 131072 headerless mixed packets 10000
+[PASS] BatchTest | 0.293 s
+1000000 packed and 1000000 adaptive round trips passed
+[PASS] Packed + adaptive million | 5.927 s
+RESULT 10 0

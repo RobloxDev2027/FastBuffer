@@ -1,0 +1,2 @@
+100000 mixed snapshot and delta pairs passed with truncation and reuse checks
+Large reference IDs, sparse schemas, invalid references and string limits passed

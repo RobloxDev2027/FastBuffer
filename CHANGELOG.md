@@ -1,3 +1,11 @@
+# 2.9.0-rc.1 from 2.8.0-rc.1
+
+- Added opt-in `Types.CompactArray` with bounded run-length, exact arithmetic progression, and dictionary modes, plus all existing AdaptiveArray modes; no changes to existing descriptor wire formats.
+- Failed pool acquisitions caused by active leases preserve idle buffers and counters.
+- Invalid fixed pooled snapshots fail before borrowing, avoiding allocation, eviction and activity side effects.
+- Added exact-size and malformed-packet coverage, 102,400 seeded compact-array cases across signed and unsigned widths/prefixes, and Roblox datatype-bound tests through Lune.
+- Updated the API and migration guidance. Native Roblox Studio/live replication testing remains pending.
+
 # 2.8.0-rc.1 from 2.7.0
 
 - Schema.snapshot validates a record and copies its containers and buffers. Delta writers include mutable fields even when the baseline and new record share a reference. Delta readers copy unchanged legacy containers. Changed baseline values now undergo range and type validation.

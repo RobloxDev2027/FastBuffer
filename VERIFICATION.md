@@ -1,23 +1,40 @@
-# FastBuffer 2.8.0-rc.1 verification
+# FastBuffer v2.9.0-rc.1 verification
 
-Release candidate, December 23, 2026. The restored v2.7 source matched the module in the saved ZIP byte for byte. This build uses the standalone Luau CLI with -O2 --codegen and Lune with Roblox datatype bindings on Linux. Studio, live replication and device testing remain open.
+**Release candidate.** The saved FastBuffer v2.8.0 ZIP exactly matched the archive on GitHub, and the baseline module matched the public `RobloxDev2027/FastBuffer` main commit `b5aa2554a0089d1d032f80558627f8de27740d1f`. The RC.1 candidate was built locally from that source; GitHub was not modified.
 
-## Executed
+## Fresh tests
 
-- Check.luau passed **10,371,072 counted checks**, zero failed and zero skipped. Seed 82317. Each of 65,536 half patterns received an independent arithmetic decode check and re-encoding check. All NaNs encode as 0x7E00. For each width 1 through 32, 20,000 cases received 16 checks across varints, bits, snapshots, deltas, arrays, batch rows, sizes and truncated input. Checks in one case are correlated.
-- Fuzz.luau passed 100,000 seeded iterations including bad VarUInt, altered tags, nested data and truncated strings, plus 50,000 leases and targeted regressions. The first three lines of results/fuzz.log are golden v2.7 bytes. Assertions pin them in the script.
-- Boundary.luau passed sign, optional, nonfinite, revision, fixed-point and quantization cases. SpatialCheck.luau reproduced the old partial write and verified the fix.
-- All 11 additional legacy scripts completed, including 100,000 matching mixed snapshot/delta pairs and a million malformed rejections. Base was rebound to V27. Some inherited print labels name older versions. See extra.log.
-- Lune ran the 10 correctness suites from the unified script. First run 9 passed and 1 failed due to the pool allocation expectation recorded in ISSUES.md. Final run 10 passed with no failures or skips. Maximum sampled position and angle errors were 0.005005 studs and 0.007065 degrees rounded up for the 0.01 step test, and 0.025025 studs and 0.007005 degrees for the 0.05 array test. Lune used a seeded math.random adapter and no-op waits.
-- 185 of 185 source-declared public functions benchmarked with 1,000,000 calls each. 170 were timed in native standalone Luau and 15 in Lune. All candidate benchmark setups completed. The two earlier versions omit unavailable functions. Some operations include setup or paired work, including acquire/release cycles and cursor resets. Separate results are not guaranteed to be on identical CPU schedules.
-- Luau compilation passed. Standalone analysis emitted 48 diagnostics about Roblox globals and types. No other diagnostics appeared. Studio type checking remains outstanding. XML source equality and archive integrity checked during packaging.
+| Check | Result |
+|---|---|
+| Native Check.luau | 10,371,072 counted checks, including exhaustive half patterns and mixed widths |
+| Native CompactStress.luau | 102,400 seeded cases; 716,804 counted checks |
+| Interpreted CompactStress.luau | Same 102,400 cases and 716,804 checks passed |
+| New focused RC29 suite | 8 named cases passed in interpreter and native |
+| Fuzz.luau | 100,000 seeded iterations + 50,000 pool leases passed |
+| Boundary, memory and density scripts | Passed |
+| All 11 inherited legacy QA scripts | Passed |
+| Unified correctness suites via Lune 0.11.2 Roblox type bindings | 11 passed, 0 failed, including one million PackedArray and one million AdaptiveArray round trips |
+| SpatialCheck | Passed |
+| Module and unified test compilation | Passed |
+| Standalone analyzer | 48 diagnostics in both baseline and candidate, unknown Roblox globals/types only |
+| Studio model source equality and archive integrity | Verified |
+
+The compact stress workload tests all signed and unsigned widths 1–32, VarUInt and 8/16/32-bit count prefixes, random values, constants, runs, ramps, repeating palettes, and extrema. It checks byte-exact old AdaptiveArray wire output, no increase in CompactArray payload size, lossless round trips, bounded stream offsets and truncation rejection. Mode selection counts in the final native run: 14,535 run, 13,584 ramp, 30,548 dictionary. Separate focused tests exercise 4096 items, 256-entry dictionaries and >256-entry fallback, 32-bit endpoints, malformed modes, nonzero padding, duplicate dictionary entries and out-of-range indices.
+
+The 10,371,072 and 716,804 counted assertions are correlated cases, not separate unique scenarios. Repeating the same seed in interpreter/native verifies reproducibility rather than doubling unique coverage. The previous full 185-function benchmark and report remain historical; the current update adds paired workload measurements rather than claiming a new exhaustive sweep.
+
+## Wire compatibility
+
+Existing valid PackedArray, List, AdaptiveArray, schema, batch and delta encodings remain unchanged. The new `CompactArray` descriptor has a distinct schema fingerprint. Its new mode bytes (after the existing count) are:
+
+- 34: pairs of canonical VarUInt run length and value (ZigZag for signed arrays), until the declared element count is satisfied; consecutive runs may not share a value.
+- 35: first value (unsigned or ZigZag) and signed ZigZag step; the progression count is implicit. Range is checked before expansion.
+- 36: canonical VarUInt distinct count (2–256), values in first appearance order, packed zero-based indices using ceil(log2(distinct count)) bits. All dictionary entries must appear in order of first use; duplicate values, unused entries, excess indices and nonzero final padding are rejected.
+
+No insertions into existing AdaptiveArray mode space are accepted by the existing descriptor. Raw CompactArray can read old adaptive payloads, but older readers must never receive a new mode. Coordinate changes to both endpoints for tagged and headerless routes. See README for examples and Performance.md for measured tradeoffs.
 
 ## Reproduce
 
-Use the root FastBuffer.luau as a ModuleScript named FastBuffer beside UnifiedTest.server.luau in an empty Studio place. Run only in development. It performs heavy workloads. For standalone testing change into qa and copy ../FastBuffer.luau to FastBuffer.luau. Run luau -O2 --codegen Check.luau and repeat for Fuzz, Boundary, Memory, Paired and Density. Run luau -O2 --codegen Bench.luau -a FastBuffer and repeat with V27 and V26. Run lune run SpatialCheck. Copy ../UnifiedTest.server.luau to Studio.luau, then run python3 Lune.py and lune run Suite. Run lune run SpatialFastBuffer and the two other generated spatial runners for spatial benchmarks. The original qa/legacy tests reference the root module.
+Run in a development environment using Luau CLI 0.750: copy root `FastBuffer.luau` to `qa/FastBuffer.luau`, change into qa, and run `luau -O2 --codegen Check.luau`, `Fuzz.luau`, `Boundary.luau`, `RC29.luau`, `CompactStress.luau`, `Memory.luau`, `Density.luau`, and `RC29Bench.luau`. Also run the two new suites without `--codegen`. The bundled RC28 module is the exact saved previous source. For the Lune suites copy `../UnifiedTest.server.luau` to `Studio.luau`, execute `python3 Lune.py`, and run `lune run Suite` and `lune run SpatialCheck`. Lune uses Roblox datatype bindings, seeded math.random adapter and no-op waits; it is **not** actual Roblox Studio.
 
-For CompareZ.luau download https://raw.githubusercontent.com/kohltastrophe/Z/cdee1e8c48f2a41303511c1b911c805b27cd11c2/src/init.luau as qa/Z.luau. Verified SHA-256 5c8ee044f05644b29199de5fcf5fc26f59feacc5c8fc51c97d845921005121fb. Z is only a benchmark dependency.
-
-## Limits
-
-The function index covers source declarations. A complete manual proof of each internal branch and exhaustive malformed-input coverage are outstanding. The performance goals apply to selected workloads only. Per-function allocation rates and GC pauses, full protocol-collision testing and broad platform coverage are incomplete. See ISSUES.md for behavior changes, Performance.md for regressions and results/ for raw evidence. No GitHub publish was performed.
+See `results/rc29/` for new evidence, and [historical RC.1 2.8 verification](VERIFICATION-2.8.0-rc.1.md) for older logs. Production Studio, live replication, actual device performance and full strict Roblox type verification remain open.

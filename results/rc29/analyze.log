@@ -1,0 +1,48 @@
+./FastBuffer.luau(830,56): TypeError: Unknown type 'Vector2'
+./FastBuffer.luau(842,16): TypeError: Unknown global 'Vector2'; consider assigning to it first
+./FastBuffer.luau(839,49): TypeError: Unknown type 'Vector2'
+./FastBuffer.luau(847,56): TypeError: Unknown type 'Vector3'
+./FastBuffer.luau(861,16): TypeError: Unknown global 'Vector3'; consider assigning to it first
+./FastBuffer.luau(858,49): TypeError: Unknown type 'Vector3'
+./FastBuffer.luau(880,65): TypeError: Unknown type 'Vector3'
+./FastBuffer.luau(888,16): TypeError: Unknown global 'Vector3'; consider assigning to it first
+./FastBuffer.luau(885,73): TypeError: Unknown type 'Vector3'
+./FastBuffer.luau(898,55): TypeError: Unknown type 'Color3'
+./FastBuffer.luau(911,16): TypeError: Unknown global 'Color3'; consider assigning to it first
+./FastBuffer.luau(908,48): TypeError: Unknown type 'Color3'
+./FastBuffer.luau(916,54): TypeError: Unknown type 'UDim2'
+./FastBuffer.luau(932,16): TypeError: Unknown global 'UDim2'; consider assigning to it first
+./FastBuffer.luau(929,47): TypeError: Unknown type 'UDim2'
+./FastBuffer.luau(1013,65): TypeError: Unknown type 'CFrame'
+./FastBuffer.luau(1031,23): TypeError: Unknown global 'CFrame'; consider assigning to it first
+./FastBuffer.luau(1036,16): TypeError: Unknown global 'CFrame'; consider assigning to it first
+./FastBuffer.luau(1026,73): TypeError: Unknown type 'CFrame'
+./FastBuffer.luau(1041,55): TypeError: Unknown type 'CFrame'
+./FastBuffer.luau(1081,16): TypeError: Unknown global 'CFrame'; consider assigning to it first
+./FastBuffer.luau(1065,48): TypeError: Unknown type 'CFrame'
+./FastBuffer.luau(1752,9): TypeError: Unknown global 'UDim'; consider assigning to it first
+./FastBuffer.luau(1759,9): TypeError: Unknown global 'Vector2int16'; consider assigning to it first
+./FastBuffer.luau(1769,9): TypeError: Unknown global 'Vector3int16'; consider assigning to it first
+./FastBuffer.luau(1777,9): TypeError: Unknown global 'Region3int16'; consider assigning to it first
+./FastBuffer.luau(1784,16): TypeError: Unknown global 'BrickColor'; consider assigning to it first
+./FastBuffer.luau(1795,9): TypeError: Unknown global 'NumberRange'; consider assigning to it first
+./FastBuffer.luau(1802,9): TypeError: Unknown global 'Ray'; consider assigning to it first
+./FastBuffer.luau(1811,9): TypeError: Unknown global 'Rect'; consider assigning to it first
+./FastBuffer.luau(2005,18): TypeError: Unknown global 'Vector3'; consider assigning to it first
+./FastBuffer.luau(2007,18): TypeError: Unknown global 'CFrame'; consider assigning to it first
+./FastBuffer.luau(2010,18): TypeError: Unknown global 'CFrame'; consider assigning to it first
+./FastBuffer.luau(2708,18): TypeError: Unknown global 'ColorSequenceKeypoint'; consider assigning to it first
+./FastBuffer.luau(2710,18): TypeError: Unknown global 'NumberSequenceKeypoint'; consider assigning to it first
+./FastBuffer.luau(2713,25): TypeError: Unknown global 'ColorSequence'; consider assigning to it first
+./FastBuffer.luau(2713,56): TypeError: Unknown global 'NumberSequence'; consider assigning to it first
+./FastBuffer.luau(831,22): UnknownType: Unknown type 'Vector2'
+./FastBuffer.luau(848,22): UnknownType: Unknown type 'Vector3'
+./FastBuffer.luau(881,22): UnknownType: Unknown type 'Vector3'
+./FastBuffer.luau(899,22): UnknownType: Unknown type 'Color3'
+./FastBuffer.luau(917,22): UnknownType: Unknown type 'UDim2'
+./FastBuffer.luau(1014,22): UnknownType: Unknown type 'CFrame'
+./FastBuffer.luau(1042,22): UnknownType: Unknown type 'CFrame'
+./FastBuffer.luau(1663,19): UnknownType: Unknown type 'Vector3'
+./FastBuffer.luau(1669,19): UnknownType: Unknown type 'CFrame'
+./FastBuffer.luau(2639,21): UnknownType: Unknown type 'Enum'
+./FastBuffer.luau(2646,20): UnknownType: Unknown type 'EnumItem'

@@ -1,0 +1,14 @@
+PASS	Impossible pool acquisition does not evict reusable idle buffers
+PASS	Invalid fixed pooled snapshot has no pool side effects
+SIZE	runs	99	13	34
+SIZE	ramp	52	5	35
+SIZE	cycle	99	26	36
+SIZE	constant	4	4	64
+SIZE	random	130	130	16
+PASS	Compact integer array selects smaller lossless run, ramp and cycle packets
+PASS	Compact arrays preserve old adaptive payload reads and old schema tags
+PASS	Compact arrays validate preflight before modifying destination
+PASS	Compact-array malformed mode and expansion checks
+PASS	Compact arrays nested snapshots, deltas and stream offsets
+PASS	Compact modes respect maximum counts and 32-bit endpoints
+RC29	8	0

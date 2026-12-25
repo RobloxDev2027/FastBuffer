@@ -1,6 +1,6 @@
 --!native
 --!optimize 2
--- FastBuffer v2.8.0-rc.1 unified Studio benchmark. Run in an empty test place.
+-- FastBuffer v2.9.0-rc.1 unified Studio benchmark. Run in an empty test place.
 local F = require(script.Parent:WaitForChild("FastBuffer"))
 local CALLS = 1000000
 local BATCH = 10000
@@ -40,7 +40,7 @@ local function run(name, fn)
     return last
 end
 print("========== FASTBUFFER " .. tostring(F.Version) .. " ==========")
-assert(F.Version == "2.8.0-rc.1", "Expected FastBuffer 2.8.0-rc.1")
+assert(F.Version == "2.9.0-rc.1", "Expected FastBuffer 2.9.0-rc.1")
 print("========== ACCURACY ==========")
 
 suite("FastBufferTest", function()
@@ -1232,6 +1232,37 @@ for i=1,ACCURACY do
 end
 print(string.format("%d packed and %d adaptive round trips passed", ACCURACY, ACCURACY))
 
+end)
+
+suite("Compact integer arrays and pool failure isolation", function()
+    local T = F.Types
+    local legacy = F.codec(T.AdaptiveArray(T.Int(16), 128))
+    local dense = F.codec(T.CompactArray(T.Int(16), 128))
+    for _, pattern in {"runs", "ramp", "cycle"} do
+        local values = {}
+        for i = 1, 64 do
+            values[i] = if pattern == "runs" then (i - 1) // 16 * 1000 elseif pattern == "ramp" then 1000 + i else i % 4 * 1000
+        end
+        local packet = dense:encode(values)
+        assert(buffer.len(packet) < legacy:size(values))
+        assert(buffer.len(packet) == dense:size(values))
+        local output = dense:decode(packet)
+        for i = 1, #values do assert(output[i] == values[i]) end
+        assert(dense:tryDecode(buffer.fromstring(buffer.readstring(packet, 0, buffer.len(packet) - 1))) == nil)
+        print("CompactArray", pattern, legacy:size(values), buffer.len(packet))
+    end
+    local pool = F.pool(64, 4)
+    local active, a = pool:acquire(48)
+    local idle, b = pool:acquire(8)
+    assert(pool:release(idle, b))
+    local before = pool:stats()
+    assert(not pcall(pool.acquire, pool, 32))
+    local after = pool:stats()
+    assert(before.bytes == after.bytes and before.idle == after.idle and before.evictions == after.evictions)
+    local schema = F.schema({id = T.UInt(8)})
+    assert(not pcall(schema.encodePooled, schema, pool, {id = 256}))
+    assert(pool:stats().allocations == before.allocations)
+    assert(pool:release(active, a))
 end)
 
 print("========== SPEED ==========")

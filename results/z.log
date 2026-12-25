@@ -1,0 +1,13 @@
+Schema bytes	13	9
+| Snapshot encode | v2.7 | 297.1 |
+| Snapshot encode | rc1 | 286.5 |
+| Snapshot encode | rc1 headerless | 282.7 |
+| Snapshot encode | Z | 320.8 |
+| Snapshot decode | v2.7 | 360.9 |
+| Snapshot decode | rc1 | 380.9 |
+| Snapshot decode | rc1 headerless | 347.0 |
+| Snapshot decode | Z | 461.1 |
+| Preallocated encode | v2.7 | 216.9 |
+| Preallocated encode | rc1 | 220.8 |
+| Preallocated encode | rc1 headerless | 214.4 |
+| Preallocated encode | Z | 214.2 |

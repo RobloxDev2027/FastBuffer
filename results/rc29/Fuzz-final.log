@@ -1,0 +1,4 @@
+snapshot	36 84 B8 9D 01 02 01 02 02 61 62 02 68 69
+delta	36 84 B8 1D 04 00 00 00 00
+batch	57 7D 2D 34 02 F0 03
+PASS 100000 seeded cases, 50000 leases	271828

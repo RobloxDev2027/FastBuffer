@@ -1,6 +1,6 @@
-# FastBuffer 2.8.0-rc.1
+# FastBuffer 2.9.0-rc.1
 
-Use [FastBuffer.luau](FastBuffer.luau) or import [FastBuffer-v2.8.0.rbxmx](FastBuffer-v2.8.0.rbxmx). Only the FastBuffer module belongs in your game. This is the 2.8.0-rc.1 candidate; Studio and live replication validation are outstanding. The [complete QA archive](qa/FastBuffer-v2.8.0.zip) contains the original qa and results folders, historical modules and development tests. Extract it before following the standalone reproduction instructions. Read [changes](CHANGELOG.md), [API](API.md), [issues](ISSUES.md) and [verification](VERIFICATION.md) before migrating.
+Use [FastBuffer.luau](FastBuffer.luau) or import [FastBuffer-v2.9.0-rc.1.rbxmx](FastBuffer-v2.9.0-rc.1.rbxmx). Only the FastBuffer module belongs in your game. Studio and live replication validation are outstanding. The [complete QA archive](qa/FastBuffer-v2.9.0-rc.1.zip) contains the QA scripts, results and historical modules. Read [changes](CHANGELOG.md), [API](API.md), [issues](ISSUES.md) and [verification](VERIFICATION.md) before migrating.
 
 ```luau
 local F = require(game.ReplicatedStorage.FastBuffer)
@@ -19,6 +19,45 @@ Use schema:decodeBatchRowInto(target, data, index, bytes?) for repeated queries 
 The sections below describe the existing wire formats and APIs by introduction version. Use UnifiedTest.server.luau for Studio checks.
 
 A dependency-free, typed Luau binary reader/writer for Roblox, designed for sustained workloads and caller-controlled memory reuse. It uses native `buffer` operations, little-endian fixed-width values, canonical unsigned LEB128 and signed ZigZag varints. Existing V1.0 public methods and valid wire encodings remain compatible.
+
+## Smaller integer packets in 2.9
+
+`Types.CompactArray` is an opt-in, lossless extension of AdaptiveArray. It compares the existing adaptive modes with run-length compression, exact arithmetic progressions and a bounded first-occurrence dictionary. It chooses a new mode only when the measured payload is strictly smaller. The existing PackedArray, AdaptiveArray, List and schema wire formats are unchanged.
+
+```luau
+local F = require(game.ReplicatedStorage.FastBuffer)
+local T = F.Types
+local Inventory = F.codec(T.CompactArray(T.UInt(16), 128))
+
+local values = {}
+for i = 1, 64 do
+    values[i] = (i - 1) // 16 * 1000
+end
+local packet = Inventory:encode(values)
+local decoded = Inventory:decode(packet)
+assert(decoded[64] == 3000)
+print(buffer.len(packet)) -- 13 bytes on this fixture
+
+local State = F.schema({
+    Id = T.UInt(16),
+    Counts = T.CompactArray(T.UInt(16), 128),
+})
+local snapshot = State:encode({Id = 42, Counts = values})
+```
+
+| 64 Int16 values | AdaptiveArray | CompactArray | Reduction |
+|---|---:|---:|---:|
+| Four repeated runs | 99 B | 13 B | 86.9% |
+| Arithmetic ramp | 52 B | 5 B | 90.4% |
+| Four-value cycle | 99 B | 26 B | 73.7% |
+| Nonzero constant | 4 B | 4 B | 0% |
+| Random full-range sample | 130 B | 130 B | 0% |
+
+The default cap is 64 items, configurable up to 4096 (255 with 8-bit count). The descriptor supports Int/UInt widths 1–32 with VarUInt counts by default or 8/16/32-bit counts. Choose ordinary AdaptiveArray for high-entropy data or predictable CPU cost. CompactArray may spend additional time considering modes and allocating a bounded temporary dictionary. All counts, signed ranges, run lengths, dictionary values/indices, and zero padding are validated.
+
+**Protocol migration:** publish and update both endpoints first, then explicitly switch descriptors on a new schema/route. CompactArray changes the schema fingerprint; older clients reject new modes. An untagged CompactArray codec can read existing AdaptiveArray payloads, but the reverse is not guaranteed. Keep old tagged schemas for historical packets and use explicit migration.
+
+**Pool reliability:** impossible acquisition no longer evicts idle buffers, and invalid fixed pooled snapshots are validated before borrowing. Valid fixed pooled encoding uses an extra preflight pass; see [performance measurements](Performance.md).
 
 ## Read one batch row in 2.7
 

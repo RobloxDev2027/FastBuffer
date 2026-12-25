@@ -1,6 +1,7 @@
 # FastBuffer callable reference
 Use dot calls for FastBuffer and Types. For instance methods replace the first self argument with a colon call. Offsets are zero-based. Batch indices are one-based. Return types are shown where declared. See README.md for wire formats, limits and examples. Pool.stats returns a new table of bytes, active, idle, allocations, hits and evictions.
 
+
 - L173 `Writer.size(self: WriterState): number`
 - L177 `Writer.capacity(self: WriterState): number`
 - L181 `Writer.reset(self: WriterState)`
@@ -126,66 +127,67 @@ Use dot calls for FastBuffer and Types. For instance methods replace the first s
 - L1371 `FastBuffer.bitWriterInto(target: buffer, maxBytes: number?): BitWriter`
 - L1375 `FastBuffer.bitReader(data: buffer, bitLength: number?): BitReader`
 - L1410 `Pool.acquire(self: PoolState, size: number): (buffer, number)`
-- L1435 `Pool.release(self: PoolState, data: buffer, ticket: number): boolean`
-- L1451 `Pool.trim(self: PoolState, targetBytes: number): number`
-- L1459 `Pool.clear(self: PoolState)`
-- L1471 `Pool.stats(self: PoolState)`
-- L1475 `FastBuffer.pool(maxBytes: number?, maxBuffers: number?): Pool`
-- L1492 `FastBuffer.hex(data: buffer, offset: number?, count: number?): string`
-- L1547 `Types.UInt(width: number): Field`
-- L1557 `Types.Int(width: number): Field`
-- L1567 `Types.String(maxBytes: number?): Field`
-- L1573 `Types.Vector3Quantized(step: number?, width: number?): Field`
-- L1578 `Types.CFrameCompressed(step: number?): Field`
-- L1582 `Types.Optional(inner: Field): Field`
-- L2014 `Types.Vector3Array(step: number?, axisBits: number?, maxItems: number?, prefixBits: number?): Field`
-- L2018 `Types.CFrameArray(step: number?, axisBits: number?, maxItems: number?, prefixBits: number?): Field`
-- L2057 `Types.Buffer(maxBytes: number?, prefixBits: number?): Field`
-- L2061 `Types.Text(maxBytes: number?, prefixBits: number?): Field`
-- L2071 `Types.Struct(definition: {[string]: Field}): Field`
-- L2320 `Types.PackedArray(item: Field, maxItems: number?, prefixBits: number?): Field`
-- L2366 `Types.AdaptiveArray(item: Field, maxItems: number?, prefixBits: number?): Field`
-- L2470 `Types.List(item: Field, maxItems: number?, prefixBits: number?): Field`
-- L2475 `Types.Map(key: Field, value: Field, maxItems: number?, prefixBits: number?): Field`
-- L2483 `Types.EnumItem(enum: any): Field`
-- L2585 `Types.Table(maxEntries: number?, maxDepth: number?): Field`
-- L3112 `Schema.snapshot(self: Layout, record: Record): Record`
-- L3321 `Schema.batchSize(self: Layout, rows: {Record}): number`
-- L3325 `Schema.encodeBatch(self: Layout, rows: {Record}): buffer`
-- L3332 `Schema.encodeBatchInto(self: Layout, target: buffer, rows: {Record}): number`
-- L3369 `Schema.decodeBatchRow(self: Layout, data: buffer, index: number, bytes: number?): Record`
-- L3373 `Schema.decodeBatchRowInto(self: Layout, target: Record, data: buffer, index: number, bytes: number?): Record`
-- L3379 `Schema.decodeBatch(self: Layout, data: buffer, bytes: number?): {Record}`
-- L3402 `Schema.tryDecodeBatch(self: Layout, data: buffer, bytes: number?): ({Record}?, string?)`
-- L3408 `Schema.fixedSize(self: Layout): number?`
-- L3412 `Schema.decodeInto(self: Layout, target: Record, data: buffer, count: number?): Record`
-- L3426 `Schema.size(self: Layout, record: Record): number`
-- L3431 `Schema.encode(self: Layout, record: Record): buffer`
-- L3436 `Schema.decode(self: Layout, data: buffer): Record`
-- L3441 `Schema.deltaSize(self: Layout, base: Record, record: Record, revision: number): number`
-- L3446 `Schema.encodeDelta(self: Layout, base: Record, record: Record, revision: number): buffer`
-- L3451 `Schema.decodeDelta(self: Layout, base: Record, data: buffer, revision: number): Record`
-- L3456 `Schema.encodeInto(self: Layout, target: buffer, record: Record): number`
-- L3467 `Schema.encodeDeltaInto(self: Layout, target: buffer, base: Record, record: Record, revision: number): number`
-- L3485 `Schema.encodePooled(self: Layout, pool: Pool, record: Record): (buffer, number)`
-- L3496 `Schema.encodeDeltaPooled(self: Layout, pool: Pool, base: Record, record: Record, revision: number): (buffer, number)`
-- L3501 `Schema.tryEncode(self: Layout, record: Record): (buffer?, string?)`
-- L3507 `Schema.tryDecode(self: Layout, data: buffer): (Record?, string?)`
-- L3513 `Schema.tryEncodeDelta(self: Layout, base: Record, record: Record, revision: number): (buffer?, string?)`
-- L3519 `Schema.tryDecodeDelta(self: Layout, base: Record, data: buffer, revision: number): (Record?, string?)`
-- L3526 `Schema.inspect(self: Layout, data: buffer): PacketInfo`
-- L3549 `Schema.decodeFrom(self: Layout, data: buffer, count: number): Record`
-- L3554 `Schema.decodeDeltaFrom(self: Layout, base: Record, data: buffer, count: number, revision: number): Record`
-- L3560 `FastBuffer.schema(definition: {[string]: Field}, options: SchemaOptions?): Schema`
-- L3638 `Codec.size(self: CodecState, value: any): number`
-- L3665 `Codec.writeAt(self: CodecState, target: buffer, offset: number, value: any): number`
-- L3676 `Codec.encode(self: CodecState, value: any): buffer`
-- L3685 `Codec.readAt(self: CodecState, data: buffer, offset: number, endOffset: number?): (any, number)`
-- L3695 `Codec.decode(self: CodecState, data: buffer): any`
-- L3701 `Codec.tryDecode(self: CodecState, data: buffer): (any, string?)`
-- L3707 `Codec.tryEncode(self: CodecState, value: any): (buffer?, string?)`
-- L3713 `FastBuffer.codec(f: Field, maxBytes: number?): Codec`
-- L3727 `FastBuffer.migrate(source: Schema, destinationSchema: Schema, packet: buffer, transform: ((Record) -> Record)?): buffer`
+- L1442 `Pool.release(self: PoolState, data: buffer, ticket: number): boolean`
+- L1458 `Pool.trim(self: PoolState, targetBytes: number): number`
+- L1466 `Pool.clear(self: PoolState)`
+- L1478 `Pool.stats(self: PoolState)`
+- L1482 `FastBuffer.pool(maxBytes: number?, maxBuffers: number?): Pool`
+- L1499 `FastBuffer.hex(data: buffer, offset: number?, count: number?): string`
+- L1554 `Types.UInt(width: number): Field`
+- L1564 `Types.Int(width: number): Field`
+- L1574 `Types.String(maxBytes: number?): Field`
+- L1580 `Types.Vector3Quantized(step: number?, width: number?): Field`
+- L1585 `Types.CFrameCompressed(step: number?): Field`
+- L1589 `Types.Optional(inner: Field): Field`
+- L2021 `Types.Vector3Array(step: number?, axisBits: number?, maxItems: number?, prefixBits: number?): Field`
+- L2025 `Types.CFrameArray(step: number?, axisBits: number?, maxItems: number?, prefixBits: number?): Field`
+- L2064 `Types.Buffer(maxBytes: number?, prefixBits: number?): Field`
+- L2068 `Types.Text(maxBytes: number?, prefixBits: number?): Field`
+- L2078 `Types.Struct(definition: {[string]: Field}): Field`
+- L2327 `Types.PackedArray(item: Field, maxItems: number?, prefixBits: number?): Field`
+- L2617 `Types.AdaptiveArray(item: Field, maxItems: number?, prefixBits: number?): Field`
+- L2621 `Types.CompactArray(item: Field, maxItems: number?, prefixBits: number?): Field`
+- L2625 `Types.List(item: Field, maxItems: number?, prefixBits: number?): Field`
+- L2630 `Types.Map(key: Field, value: Field, maxItems: number?, prefixBits: number?): Field`
+- L2638 `Types.EnumItem(enum: any): Field`
+- L2740 `Types.Table(maxEntries: number?, maxDepth: number?): Field`
+- L3267 `Schema.snapshot(self: Layout, record: Record): Record`
+- L3476 `Schema.batchSize(self: Layout, rows: {Record}): number`
+- L3480 `Schema.encodeBatch(self: Layout, rows: {Record}): buffer`
+- L3487 `Schema.encodeBatchInto(self: Layout, target: buffer, rows: {Record}): number`
+- L3524 `Schema.decodeBatchRow(self: Layout, data: buffer, index: number, bytes: number?): Record`
+- L3528 `Schema.decodeBatchRowInto(self: Layout, target: Record, data: buffer, index: number, bytes: number?): Record`
+- L3534 `Schema.decodeBatch(self: Layout, data: buffer, bytes: number?): {Record}`
+- L3557 `Schema.tryDecodeBatch(self: Layout, data: buffer, bytes: number?): ({Record}?, string?)`
+- L3563 `Schema.fixedSize(self: Layout): number?`
+- L3567 `Schema.decodeInto(self: Layout, target: Record, data: buffer, count: number?): Record`
+- L3581 `Schema.size(self: Layout, record: Record): number`
+- L3586 `Schema.encode(self: Layout, record: Record): buffer`
+- L3591 `Schema.decode(self: Layout, data: buffer): Record`
+- L3596 `Schema.deltaSize(self: Layout, base: Record, record: Record, revision: number): number`
+- L3601 `Schema.encodeDelta(self: Layout, base: Record, record: Record, revision: number): buffer`
+- L3606 `Schema.decodeDelta(self: Layout, base: Record, data: buffer, revision: number): Record`
+- L3611 `Schema.encodeInto(self: Layout, target: buffer, record: Record): number`
+- L3622 `Schema.encodeDeltaInto(self: Layout, target: buffer, base: Record, record: Record, revision: number): number`
+- L3640 `Schema.encodePooled(self: Layout, pool: Pool, record: Record): (buffer, number)`
+- L3653 `Schema.encodeDeltaPooled(self: Layout, pool: Pool, base: Record, record: Record, revision: number): (buffer, number)`
+- L3658 `Schema.tryEncode(self: Layout, record: Record): (buffer?, string?)`
+- L3664 `Schema.tryDecode(self: Layout, data: buffer): (Record?, string?)`
+- L3670 `Schema.tryEncodeDelta(self: Layout, base: Record, record: Record, revision: number): (buffer?, string?)`
+- L3676 `Schema.tryDecodeDelta(self: Layout, base: Record, data: buffer, revision: number): (Record?, string?)`
+- L3683 `Schema.inspect(self: Layout, data: buffer): PacketInfo`
+- L3706 `Schema.decodeFrom(self: Layout, data: buffer, count: number): Record`
+- L3711 `Schema.decodeDeltaFrom(self: Layout, base: Record, data: buffer, count: number, revision: number): Record`
+- L3717 `FastBuffer.schema(definition: {[string]: Field}, options: SchemaOptions?): Schema`
+- L3795 `Codec.size(self: CodecState, value: any): number`
+- L3822 `Codec.writeAt(self: CodecState, target: buffer, offset: number, value: any): number`
+- L3833 `Codec.encode(self: CodecState, value: any): buffer`
+- L3842 `Codec.readAt(self: CodecState, data: buffer, offset: number, endOffset: number?): (any, number)`
+- L3852 `Codec.decode(self: CodecState, data: buffer): any`
+- L3858 `Codec.tryDecode(self: CodecState, data: buffer): (any, string?)`
+- L3864 `Codec.tryEncode(self: CodecState, value: any): (buffer?, string?)`
+- L3870 `FastBuffer.codec(f: Field, maxBytes: number?): Codec`
+- L3884 `FastBuffer.migrate(source: Schema, destinationSchema: Schema, packet: buffer, transform: ((Record) -> Record)?): buffer`
 
 ## Constant fields
 
@@ -231,64 +233,67 @@ Bool, VarUInt, VarInt, Float16, Float32, Float64, Vector2, Vector3, Color3, UDim
 - L1290 `local function quantRange(minimum: number, maximum: number, width: number): (number, number)`
 - L1362 `local function bitOutput(writer: Writer): BitWriter`
 - L1395 `local function discardIdle(self: PoolState): boolean`
-- L1523 `local function field(kind: string, width: number, arg: number, optional: boolean, node: Node?): Field`
-- L1587 `local function plain(value: any)`
-- L1591 `local function checkRecord(layout: Layout, record: Record)`
-- L1606 `local function hashField(hash: number, name: string, f: Field, index: number): number`
-- L1624 `local function fingerprint(slots: {Slot}, dedup: boolean): number`
-- L1632 `local function valueSize(f: Field, v: any): number`
-- L1695 `local function changed(old: any, new: any): boolean`
-- L1701 `local function codecField(name: string, signature: number, node: Node): Field`
-- L1708 `local function fixedValue(name: string, bytes: number, put: (WriterState, any) -> (), get: (ReaderState) -> any): Field`
-- L1755 `local function putIntVector(w: WriterState, v: any)`
-- L1761 `local function getIntVector(r: ReaderState): any`
-- L1807 `local function putWord(data: buffer, offset: number, size: number, value: number)`
-- L1817 `local function getWord(data: buffer, pos: number, bytes: number): number`
-- L1824 `local function descriptor(f: Field): Node`
-- L1888 `local function prefix(bits: number?): (any, any, number)`
-- L1896 `local function limitFor(limit: number?, bytes: number, default: number, cap: number): number`
-- L1904 `local function spatialArray(frames: boolean, step: number?, axisBits: number?, maxItems: number?, prefixBits: number?): Field`
-- L1914 `local function checkAxis(v: number)`
-- L2022 `local function payloadField(binary: boolean, limit: number?, bits: number?): Field`
-- L2065 `local function shape(names: {string}, fields: {Field}, bytes: number): number`
-- L2116 `local function collection(key: Field?, value: Field, limit: number?, bits: number?): Field`
-- L2183 `local function putSmall(w: WriterState, values: any, width: number, flag: boolean, zigzag: boolean, base: number)`
-- L2206 `local function getSmall(r: ReaderState, n: number, width: number, flag: boolean, zigzag: boolean, base: number, high: number, relative: boolean): any`
-- L2235 `local function fixedArray(item: Field, limit: number?, bits: number?, packed: boolean): Field`
-- L2325 `local function unsignedCode(v: number, signed: boolean): number`
-- L2330 `local function signedValue(v: number, signed: boolean): number`
-- L2337 `local function arrayPlan(values: {number}, n: number, signed: boolean, low: number?, high: number?): (number, number, number)`
-- L2373 `local function measureArray(values: any): (number, number, number)`
-- L2380 `local function emitArray(w: WriterState, values: any, total: number, mode: number, base: number)`
-- L2506 `local function sequence(color: boolean): Field`
-- L2580 `local function keyLess(a: any, b: any): boolean`
-- L2590 `local function walk(v: any, w: WriterState?, level: number, budget: number): (number, number)`
-- L2632 `local function unpackTable(r: ReaderState, level: number, budget: number): (any, number)`
-- L2663 `local function integerValue(v: any, low: number, high: number): number`
-- L2668 `local function fieldValue(v: any, flag: boolean, low: number, high: number): number`
-- L2674 `local function wordGetter(slots: {Slot}, first: number, last: number): Getter`
-- L2710 `local function checkKeys(record: Record, count: number)`
-- L2721 `local function widePack(slots: {Slot}, header: number, tag: number, bytes: number): Pack?`
-- L2758 `local function compilePack(slots: {Slot}, header: number, tag: number, bytes: number, rowWord: Getter?): Pack?`
-- L2826 `local function storeBits(data: buffer, bit: number, width: number, value: number)`
-- L2835 `local function validatePacked(layout: Layout, record: Record, data: buffer?, shift: number?)`
-- L2854 `local function checkPacked(layout: Layout, record: Record): number`
-- L2861 `local function encodePacked(layout: Layout, record: Record): buffer`
-- L2869 `local function writePacked(layout: Layout, record: Record, data: buffer)`
-- L2880 `local function loadBits(data: buffer, bit: number, width: number): number`
-- L2890 `local function readPacked(layout: Layout, data: buffer, length: number, target: Record?): Record`
-- L2918 `local function measure(layout: Layout, record: Record, base: Record?, revision: number?): (number, number, References?)`
-- L3003 `local function writePacket(layout: Layout, record: Record, base: Record?, revision: number?, data: buffer, bytes: number, bits: number, refs: References?)`
-- L3087 `local function encodeRecord(layout: Layout, record: Record, base: Record?, revision: number?): buffer`
-- L3094 `local function flagAt(data: buffer, bit: number): number`
-- L3099 `local function detach(v: any): any`
-- L3117 `local function decodeRecord(layout: Layout, data: buffer, base: Record?, revision: number?, count: number?): Record`
-- L3238 `local function batchLimit(layout: Layout, count: number)`
-- L3243 `local function batchShape(layout: Layout, rows: {Record}): (number, number)`
-- L3253 `local function planBatch(layout: Layout, rows: {Record}): (number, number)`
-- L3265 `local function writeBatch(layout: Layout, rows: {Record}, data: buffer, size: number, count: number, owned: boolean)`
-- L3338 `local function batchHeader(self: Layout, data: buffer, bytes: number?): (number, number)`
-- L3354 `local function batchRow(self: Layout, data: buffer, index: number, bytes: number?, target: Record?): Record`
-- L3474 `local function pooled(layout: Layout, pool: Pool, record: Record, base: Record?, revision: number?): (buffer, number)`
-- L3644 `local function putAt(node: Node, target: buffer, start: number, bytes: number, value: any): number`
-- L3653 `local function plannedWrite(self: CodecState, plan: ArrayPlan, target: buffer?, offset: number, value: any): (buffer, number)`
+- L1530 `local function field(kind: string, width: number, arg: number, optional: boolean, node: Node?): Field`
+- L1594 `local function plain(value: any)`
+- L1598 `local function checkRecord(layout: Layout, record: Record)`
+- L1613 `local function hashField(hash: number, name: string, f: Field, index: number): number`
+- L1631 `local function fingerprint(slots: {Slot}, dedup: boolean): number`
+- L1639 `local function valueSize(f: Field, v: any): number`
+- L1702 `local function changed(old: any, new: any): boolean`
+- L1708 `local function codecField(name: string, signature: number, node: Node): Field`
+- L1715 `local function fixedValue(name: string, bytes: number, put: (WriterState, any) -> (), get: (ReaderState) -> any): Field`
+- L1762 `local function putIntVector(w: WriterState, v: any)`
+- L1768 `local function getIntVector(r: ReaderState): any`
+- L1814 `local function putWord(data: buffer, offset: number, size: number, value: number)`
+- L1824 `local function getWord(data: buffer, pos: number, bytes: number): number`
+- L1831 `local function descriptor(f: Field): Node`
+- L1895 `local function prefix(bits: number?): (any, any, number)`
+- L1903 `local function limitFor(limit: number?, bytes: number, default: number, cap: number): number`
+- L1911 `local function spatialArray(frames: boolean, step: number?, axisBits: number?, maxItems: number?, prefixBits: number?): Field`
+- L1921 `local function checkAxis(v: number)`
+- L2029 `local function payloadField(binary: boolean, limit: number?, bits: number?): Field`
+- L2072 `local function shape(names: {string}, fields: {Field}, bytes: number): number`
+- L2123 `local function collection(key: Field?, value: Field, limit: number?, bits: number?): Field`
+- L2190 `local function putSmall(w: WriterState, values: any, width: number, flag: boolean, zigzag: boolean, base: number)`
+- L2213 `local function getSmall(r: ReaderState, n: number, width: number, flag: boolean, zigzag: boolean, base: number, high: number, relative: boolean): any`
+- L2242 `local function fixedArray(item: Field, limit: number?, bits: number?, packed: boolean): Field`
+- L2332 `local function unsignedCode(v: number, signed: boolean): number`
+- L2337 `local function signedValue(v: number, signed: boolean): number`
+- L2344 `local function arrayPlan(values: {number}, n: number, signed: boolean, low: number?, high: number?): (number, number, number)`
+- L2376 `local function arrayDictionary(values: {number}, n: number, signed: boolean, cutoff: number?): ({[number]: number}?, {number}?, number)`
+- L2399 `local function compactPlan(values: {number}, n: number, signed: boolean, mode: number, size: number, base: number): (number, number, number)`
+- L2429 `local function adaptiveArray(item: Field, maxItems: number?, prefixBits: number?, compact: boolean): Field`
+- L2436 `local function measureArray(values: any): (number, number, number)`
+- L2444 `local function emitArray(w: WriterState, values: any, total: number, mode: number, base: number)`
+- L2661 `local function sequence(color: boolean): Field`
+- L2735 `local function keyLess(a: any, b: any): boolean`
+- L2745 `local function walk(v: any, w: WriterState?, level: number, budget: number): (number, number)`
+- L2787 `local function unpackTable(r: ReaderState, level: number, budget: number): (any, number)`
+- L2818 `local function integerValue(v: any, low: number, high: number): number`
+- L2823 `local function fieldValue(v: any, flag: boolean, low: number, high: number): number`
+- L2829 `local function wordGetter(slots: {Slot}, first: number, last: number): Getter`
+- L2865 `local function checkKeys(record: Record, count: number)`
+- L2876 `local function widePack(slots: {Slot}, header: number, tag: number, bytes: number): Pack?`
+- L2913 `local function compilePack(slots: {Slot}, header: number, tag: number, bytes: number, rowWord: Getter?): Pack?`
+- L2981 `local function storeBits(data: buffer, bit: number, width: number, value: number)`
+- L2990 `local function validatePacked(layout: Layout, record: Record, data: buffer?, shift: number?)`
+- L3009 `local function checkPacked(layout: Layout, record: Record): number`
+- L3016 `local function encodePacked(layout: Layout, record: Record): buffer`
+- L3024 `local function writePacked(layout: Layout, record: Record, data: buffer)`
+- L3035 `local function loadBits(data: buffer, bit: number, width: number): number`
+- L3045 `local function readPacked(layout: Layout, data: buffer, length: number, target: Record?): Record`
+- L3073 `local function measure(layout: Layout, record: Record, base: Record?, revision: number?): (number, number, References?)`
+- L3158 `local function writePacket(layout: Layout, record: Record, base: Record?, revision: number?, data: buffer, bytes: number, bits: number, refs: References?)`
+- L3242 `local function encodeRecord(layout: Layout, record: Record, base: Record?, revision: number?): buffer`
+- L3249 `local function flagAt(data: buffer, bit: number): number`
+- L3254 `local function detach(v: any): any`
+- L3272 `local function decodeRecord(layout: Layout, data: buffer, base: Record?, revision: number?, count: number?): Record`
+- L3393 `local function batchLimit(layout: Layout, count: number)`
+- L3398 `local function batchShape(layout: Layout, rows: {Record}): (number, number)`
+- L3408 `local function planBatch(layout: Layout, rows: {Record}): (number, number)`
+- L3420 `local function writeBatch(layout: Layout, rows: {Record}, data: buffer, size: number, count: number, owned: boolean)`
+- L3493 `local function batchHeader(self: Layout, data: buffer, bytes: number?): (number, number)`
+- L3509 `local function batchRow(self: Layout, data: buffer, index: number, bytes: number?, target: Record?): Record`
+- L3629 `local function pooled(layout: Layout, pool: Pool, record: Record, base: Record?, revision: number?): (buffer, number)`
+- L3801 `local function putAt(node: Node, target: buffer, start: number, bytes: number, value: any): number`
+- L3810 `local function plannedWrite(self: CodecState, plan: ArrayPlan, target: buffer?, offset: number, value: any): (buffer, number)`

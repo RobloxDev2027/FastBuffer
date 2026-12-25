@@ -1,24 +1,34 @@
-# Measurements on a shared Linux host
+# FastBuffer 2.9.0-rc.1 measurements
 
-Each paired row has 100 alternating batches of 10,000 calls per implementation after warm-up. Values are median ns per call computed from batch averages. Timing noise is visible in the independent sweeps. Use the alternating pairs for comparisons. The final row compares fresh v2.7 output with reused RC output.
+Actual encoded 64-element Int16 packets with a VarUInt count:
 
-| Workload | 2.7 | RC | Elapsed time change |
+| Pattern | RC.1 2.8 adaptive | New CompactArray | Reduction |
 |---|---:|---:|---:|
-| Random row, fresh | 760.7 | 762.7 | +0.3% |
-| Delta encode | 1194.7 | 1298.6 | +8.7% |
-| Delta decode | 903.7 | 1073.9 | +18.8% |
-| Eight adaptive integers, encode | 978.4 | 891.2 | −8.9% |
-| Nested dynamic table size | 1577.7 | 945.7 | −40.1% |
-| Random row, reuse | 784.4 | 671.1 | −14.4% |
+| Four runs | 99 B | 13 B | 86.9% |
+| Arithmetic ramp | 52 B | 5 B | 90.4% |
+| Four-value cycle | 99 B | 26 B | 73.7% |
+| Constant | 4 B | 4 B | 0% |
+| Full-range random fixture | 130 B | 130 B | 0% |
 
-The delta path pays for validation and isolation. More fields can be included. Compare results/paired.log columns workload, implementation (1 old and 2 RC), median, p95 and p99. The full sweeps use separate processes and overlapped other jobs. Do not interpret small changes as reliable speedups. Full results include slower paths. Percentiles describe batch means, not individual requests.
+All integer values are lossless. The new encoder uses the same adaptive candidates and only chooses a smaller mode, so the array payload never expands relative to the same AdaptiveArray descriptor. Tagged schema overhead is unchanged in length, but the tag changes.
 
-## Z and native buffer comparisons
+## Paired local timing
 
-The rotated five-field workload uses 256 rows, one million calls per variant and 10,000 warm-up calls per variant. See results/z.log for the actual medians. RC tagged, RC headerless and Z payloads use 13, 9 and 9 bytes. Headerless encode took 282.7 ns versus 320.8 for Z. Decode took 347.0 versus 461.1 ns. Preallocated writes were effectively tied at 214.4 and 214.2 ns. Validation and wire formats differ. Native raw UInt32 write/read took 13.65/15.21 ns, compared with 49.25/41.60 ns for the checked RC wrappers including cursor reset. These measurements apply to these inputs only.
+Native Luau 0.750, shared Linux host, 20 alternating batches per variant after warm-up, 3,000 calls per array benchmark and 10,000 calls per pool benchmark. Median of batch means, ns/op, rounded. These are directional microbenchmarks, not network time.
 
-## Memory and packet size
+| Workload | RC.1 2.8 adaptive | CompactArray 2.9 |
+|---|---:|---:|
+| Runs encode | 3,656 | 2,459 |
+| Runs decode | 3,800 | 1,236 |
+| Ramp encode | 2,405 | 2,438 |
+| Ramp decode | 1,429 | 868 |
+| Cycle encode | 3,749 | 8,976 |
+| Cycle decode | 3,793 | 4,351 |
+| Constant encode | 1,510 | 1,443 |
+| Constant decode | 538 | 550 |
+| Random encode | 2,063 | 7,358 |
+| Random decode | 1,630 | 1,624 |
 
-Memory.luau sampled every 100 operations for a million selected rows on a two-field layout. Fresh output had a sampled peak increase of 825 KiB and 880 downward heap steps. Reuse showed 0 KiB sampled increase and zero drops. Both ended at zero incremental KiB after forced collection. Fresh clones one result table per call and reuse creates no result table. A final collection took 0.081 and 0.450 ms respectively. Heap drops are a proxy, not an exact GC count. Allocator bytes per call, automatic GC pause time and per-function retained memory were not measured.
+Ordinary AdaptiveArray random encode (same descriptor): 2,163 → 2,114 ns. Fixed pooled snapshot + release: 457 → 564 ns, the cost of validation before borrowing. The optional dictionary and candidate scan have CPU/allocation costs; AdaptiveArray is preferable for high-entropy data and when bandwidth savings are not useful. Small timing differences are not statistically significant.
 
-Density.luau compares 64 Int16 values. Actual adaptive and packed sizes were 2 vs 129 bytes for zeroes, 52 vs 129 for a ramp, and 130 vs 129 for random data. Modeled run lengths used 12 bytes on four runs versus 99 adaptive. A modeled dictionary used 25 on a four-value cycle versus 99 adaptive. These alternative estimates omit mode tags and processing costs. No extra wire modes shipped. Relative coding and fixed packing remain available. Repeated array planning in nested codecs, sparse change masks, automatic snapshot selection and further caches remain follow-up work. Callers can compare deltaSize and size and explicitly identify the selected mode. Avoid caching mutable record contents.
+The retained historical `Benchmarks.tsv` is for v2.8.0-rc.1, not a new full function sweep. New benchmark details are in `results/rc29/bench.log` and `qa/RC29Bench.luau`. Earlier full measurements are archived in [Performance-2.8.0-rc.1.md](Performance-2.8.0-rc.1.md).

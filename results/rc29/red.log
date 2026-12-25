@@ -1,0 +1,12 @@
+./RC29.luau:123: assertion failed!
+stacktrace:
+[C] function assert
+./RC29.luau:123
+FAIL	Impossible pool acquisition does not evict reusable idle buffers	./RC29.luau:27: Failed acquisition changed cache
+FAIL	Invalid fixed pooled snapshot has no pool side effects	./RC29.luau:39: Invalid packet allocated a pooled buffer
+FAIL	Compact integer array selects smaller lossless run, ramp and cycle packets	./RC29.luau:45: attempt to call a nil value
+FAIL	Compact arrays preserve old adaptive payload reads and old schema tags	./RC29.luau:65: attempt to call a nil value
+FAIL	Compact arrays validate preflight before modifying destination	./RC29.luau:77: attempt to call a nil value
+FAIL	Compact-array malformed mode and expansion checks	./RC29.luau:87: attempt to call a nil value
+FAIL	Compact arrays nested snapshots, deltas and stream offsets	./RC29.luau:106: attempt to call a nil value
+RC29	0	7
